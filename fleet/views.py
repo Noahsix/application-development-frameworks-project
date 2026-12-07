@@ -1,5 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import JsonResponse
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import TemplateView
 
@@ -92,3 +94,57 @@ def my_reservations(request):
         'show_all': request.user.is_staff,
     }
     return render(request, 'fleet/my_reservations.html', context)
+
+
+# ---------- Serwis API (JSON) ----------
+
+JSON_OPTIONS = {'ensure_ascii': False, 'indent': 2}  # polskie znaki bez \u0105, czytelne wcięcia
+
+
+def _vehicle_to_dict(vehicle):
+    return {
+        'id': vehicle.id,
+        'brand': vehicle.brand,
+        'model': vehicle.model,
+        'registration_number': vehicle.registration_number,
+        'production_year': vehicle.production_year,
+        'mileage': vehicle.mileage,
+        'status': vehicle.status,
+        'status_display': vehicle.get_status_display(),
+        'url': reverse('api_vehicle_detail', args=[vehicle.id]),
+    }
+
+
+def api_vehicle_list(request):
+    """GET /api/vehicles/  (opcjonalnie ?status=available|rented|service)"""
+    vehicles = Vehicle.objects.all().order_by('id')
+    status = request.GET.get('status')
+    if status:
+        allowed = [code for code, _ in Vehicle.STATUS_CHOICES]
+        if status not in allowed:
+            return JsonResponse(
+                {'error': f'Nieznany status: {status}', 'allowed': allowed},
+                status=400, json_dumps_params=JSON_OPTIONS)
+        vehicles = vehicles.filter(status=status)
+
+    results = [_vehicle_to_dict(v) for v in vehicles]
+    return JsonResponse({'count': len(results), 'results': results}, json_dumps_params=JSON_OPTIONS)
+
+
+def api_vehicle_detail(request, id):
+    """GET /api/vehicles/<id>/ - dane pojazdu i 5 ostatnich wpisów serwisowych."""
+    try:
+        vehicle = Vehicle.objects.get(id=id)
+    except Vehicle.DoesNotExist:
+        return JsonResponse({'error': f'Pojazd o id {id} nie istnieje'}, status=404, json_dumps_params=JSON_OPTIONS)
+
+    data = _vehicle_to_dict(vehicle)
+    data['service_logs'] = [
+        {
+            'date': log.service_date.isoformat(),
+            'description': log.description,
+            'cost': str(log.cost),
+        }
+        for log in vehicle.service_logs.order_by('-service_date')[:5]
+    ]
+    return JsonResponse(data, json_dumps_params=JSON_OPTIONS)
