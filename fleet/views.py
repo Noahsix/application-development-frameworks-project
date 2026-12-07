@@ -1,9 +1,12 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
+from django.urls import reverse
 
-from .forms import ReservationFilterForm, VehicleSearchForm
+from .forms import ReservationFilterForm, ServiceLogForm, VehicleForm, VehicleSearchForm
 from .models import Reservation, Vehicle
 
 
@@ -92,3 +95,44 @@ def my_reservations(request):
         'show_all': request.user.is_staff,
     }
     return render(request, 'fleet/my_reservations.html', context)
+
+@staff_member_required(login_url='login')
+def vehicle_create(request):
+    if request.method == 'POST':
+        form = VehicleForm(request.POST)
+        if form.is_valid():
+            vehicle = form.save()
+            messages.success(request, f"Dodano nowy pojazd {vehicle}.")
+            return redirect('vehicle_detail', id=vehicle.id)
+    else:
+        form = VehicleForm()
+
+    return render(request, 'fleet/form.html', {
+        'form': form,
+        'page_title': 'Dodaj nowy pojazd',
+        'submit_label': 'Zapisz pojazd',
+        'cancel_url': reverse('vehicle_list'),
+    })
+
+@staff_member_required(login_url='login')
+def service_log_create(request, id):
+    vehicle = get_object_or_404(Vehicle, id=id)
+
+    if request.method == 'POST':
+        form = ServiceLogForm(request.POST)
+        if form.is_valid():
+            service_log = form.save(commit=False)
+            service_log.vehicle = vehicle
+            service_log.save()
+            messages.success(request, f'Dodano wpis serwisowy dla pojazdu {vehicle}.')
+            return redirect('vehicle_detail', id=vehicle.id)
+    else:
+        form = ServiceLogForm()
+
+    return render(request, 'fleet/form.html', {
+        'form': form,
+        'page_title': 'Dodaj wpis serwisowy',
+        'subtitle': f'{vehicle.brand} {vehicle.model} ({vehicle.registration_number})',
+        'submit_label': 'Zapisz wpis serwisowy',
+        'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
+    })
