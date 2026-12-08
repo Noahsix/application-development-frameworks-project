@@ -10,61 +10,113 @@
     </div>
     <div class="d-flex gap-2">
         <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary">Wróć do listy</a>
-        {% if user.is_staff %}<a href="{% url 'admin:fleet_vehicle_change' vehicle.id %}" class="btn btn-primary">Edytuj</a>{% endif %}
+        {% if user.is_staff %}
+            <a href="{% url 'admin:fleet_vehicle_change' vehicle.id %}" class="btn btn-primary">Edytuj</a>
+        {% endif %}
     </div>
 </div>
 
+<!-- Dane pojazdu -->
 <div class="card mb-4">
     <div class="card-header">Dane pojazdu</div>
     <div class="spec-grid">
-        <div><div class="spec-label">Marka</div><div class="spec-value">{{ vehicle.brand }}</div></div>
-        <div><div class="spec-label">Model</div><div class="spec-value">{{ vehicle.model }}</div></div>
-        <div><div class="spec-label">Nr rejestracyjny</div><div class="spec-value">{{ vehicle.registration_number }}</div></div>
-        <div><div class="spec-label">Rok produkcji</div><div class="spec-value">{{ vehicle.production_year }}</div></div>
-        <div><div class="spec-label">Przebieg</div><div class="spec-value">{{ vehicle.mileage }} km</div></div>
+        <div>
+            <div class="spec-label">Marka</div>
+            <div class="spec-value">{{ vehicle.brand }}</div>
+        </div>
+        <div>
+            <div class="spec-label">Model</div>
+            <div class="spec-value">{{ vehicle.model }}</div>
+        </div>
+        <div>
+            <div class="spec-label">Nr rejestracyjny</div>
+            <div class="spec-value">{{ vehicle.registration_number }}</div>
+        </div>
+        <div>
+            <div class="spec-label">Rok produkcji</div>
+            <div class="spec-value">{{ vehicle.production_year }}</div>
+        </div>
+        <div>
+            <div class="spec-label">Przebieg</div>
+            <div class="spec-value">{{ vehicle.mileage }} km</div>
+        </div>
     </div>
 </div>
 
+<!-- Historia rezerwacji -->
 <div class="card mb-4">
     <div class="card-header">Historia rezerwacji</div>
+
     {% if reservations %}
-    <div class="table-responsive">
-        <table class="table table-app">
-            <thead><tr><th>Klient</th><th>Pracownik</th><th>Cel wyjazdu</th><th>Od</th><th>Do</th><th>Status</th></tr></thead>
-            <tbody>
-                {% for reservation in reservations %}
-                <tr class="data-row">
-                    <td>{{ reservation.customer_name }}<div class="text-muted small">{{ reservation.customer_email }}</div></td>
-                    <td>{{ reservation.user.get_full_name|default:reservation.user.username|default:"—" }}</td>
-                    <td>{{ reservation.purpose|default:"—" }}</td>
-                    <td class="text-nowrap">{{ reservation.start_date|date:"Y-m-d" }}</td>
-                    <td class="text-nowrap">{{ reservation.end_date|date:"Y-m-d" }}</td>
-                    <td>{% include 'fleet/partials/reservation_status.html' %}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}<div class="empty-state">Brak historii rezerwacji.</div>{% endif %}
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead>
+                    <tr>
+                        <th>Klient</th>
+                        <th>Pracownik</th>
+                        <th>Cel wyjazdu</th>
+                        <th>Od</th>
+                        <th>Do</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr class="data-row">
+                            <td>
+                                {{ reservation.customer_name }}
+                                <div class="text-muted small">{{ reservation.customer_email }}</div>
+                            </td>
+                            <td>{{ reservation.user.get_full_name|default:reservation.user.username|default:"—" }}</td>
+                            <td>{{ reservation.purpose|default:"—" }}</td>
+                            <td class="text-nowrap">{{ reservation.start_date|date:"Y-m-d" }}</td>
+                            <td class="text-nowrap">{{ reservation.end_date|date:"Y-m-d" }}</td>
+                            <td>{% include 'fleet/partials/reservation_status.html' %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">Brak historii rezerwacji.</div>
+    {% endif %}
 </div>
 
-<div class="card">
-    <div class="card-header">Historia serwisowa</div>
-    {% if service_logs %}
-    <div class="table-responsive">
-        <table class="table table-app">
-            <thead><tr><th>Data</th><th>Opis</th><th class="text-end">Koszt</th></tr></thead>
-            <tbody>
-                {% for log in service_logs %}
-                <tr class="data-row">
-                    <td class="text-nowrap">{{ log.service_date|date:"Y-m-d" }}</td>
-                    <td>{{ log.description }}</td>
-                    <td class="text-end text-nowrap">{{ log.cost }} zł</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<!-- Historia serwisowa -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>Historia serwisowa</span>
+
+        {% if user.is_staff %}
+            <a href="{% url 'service_log_create' vehicle.id %}" class="btn btn-sm btn-primary">
+                + Dodaj wpis serwisowy
+            </a>
+        {% endif %}
     </div>
-    {% else %}<div class="empty-state">Brak wpisów serwisowych.</div>{% endif %}
+
+    {% if service_logs %}
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Opis</th>
+                        <th class="text-end">Koszt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in service_logs %}
+                        <tr class="data-row">
+                            <td class="text-nowrap">{{ log.service_date|date:"Y-m-d" }}</td>
+                            <td>{{ log.description }}</td>
+                            <td class="text-end text-nowrap">{{ log.cost }} zł</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">Brak wpisów serwisowych.</div>
+    {% endif %}
 </div>
 {% endblock %}
