@@ -9,6 +9,8 @@ from django.urls import reverse
 from .forms import ReservationFilterForm, ServiceLogForm, VehicleForm, VehicleSearchForm
 from .models import Reservation, Vehicle
 
+from .forms import ReservationFilterForm, ReservationForm, ServiceLogForm, VehicleForm, VehicleSearchForm
+
 
 class HomeView(TemplateView):
     template_name = 'fleet/home.html'
@@ -135,4 +137,25 @@ def service_log_create(request, id):
         'subtitle': f'{vehicle.brand} {vehicle.model} ({vehicle.registration_number})',
         'submit_label': 'Zapisz wpis serwisowy',
         'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
+    })
+
+@login_required
+def reservation_create(request):
+    if request.method == 'POST':
+        form = ReservationForm(request.POST)
+        if form.is_valid():
+            reservation = form.save(commit=False)
+            reservation.user = request.user
+            reservation.save()
+            messages.success(
+                request,
+                f'Dodano rezerwację pojazdu {reservation.vehicle} '
+                f'({reservation.start_date} – {reservation.end_date}).'
+            )
+            return redirect('my_reservations')
+    else:
+        form = ReservationForm()
+
+    return render(request, 'fleet/reservation_form.html', {
+        'form': form,
     })

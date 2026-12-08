@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Nowa rezerwacja | System Zarządzania Flotą{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a href="{% url 'my_reservations' %}" class="btn btn-outline-secondary btn-sm">
+                &larr; Powrót do rezerwacji
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h1 class="h4 mb-0 fw-bold">Nowa rezerwacja pojazdu</h1>
+                <p class="text-muted mb-0 mt-1 small">
+                    Wypełnij formularz, aby zarezerwować pojazd z floty.
+                </p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Formularz zawiera błędy. Popraw zaznaczone pola poniżej.</strong>
+                        {% if form.non_field_errors %}
+                        <ul class="mb-0 mt-2">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="alert alert-danger py-2 px-3 mt-2 mb-0 small" role="alert">
+                            {% for error in field.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'my_reservations' %}" class="btn btn-outline-secondary">Anuluj</a>
+                        <button type="submit" class="btn btn-primary">Zapisz rezerwację</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

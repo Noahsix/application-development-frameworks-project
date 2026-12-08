@@ -7,17 +7,21 @@ rezerwacje wszystkich pracowników i zarządza danymi w panelu `/admin/`.
 
 ## Spis treści
 
-1. [Technologie](#technologie)
-2. [Wymagania](#wymagania)
-3. [Pierwsze uruchomienie](#pierwsze-uruchomienie)
-4. [Kolejne uruchomienia](#kolejne-uruchomienia)
-5. [Dane testowe – `seed_db`](#dane-testowe--seed_db)
-6. [Role i konta testowe](#role-i-konta-testowe)
-7. [Funkcje i adresy stron](#funkcje-i-adresy-stron)
-8. [Model danych](#model-danych)
-9. [Struktura projektu](#struktura-projektu)
-10. [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
-11. [Najczęstsze problemy](#najczęstsze-problemy)
+- [System Zarządzania Flotą](#system-zarządzania-flotą)
+  - [Spis treści](#spis-treści)
+  - [Technologie](#technologie)
+  - [Wymagania](#wymagania)
+  - [Pierwsze uruchomienie](#pierwsze-uruchomienie)
+  - [Kolejne uruchomienia](#kolejne-uruchomienia)
+  - [Dane testowe – `seed_db`](#dane-testowe--seed_db)
+    - [Co tworzy komenda](#co-tworzy-komenda)
+  - [Role i konta testowe](#role-i-konta-testowe)
+    - [Logowanie i wylogowanie](#logowanie-i-wylogowanie)
+  - [Funkcje i adresy stron](#funkcje-i-adresy-stron)
+  - [Model danych](#model-danych)
+  - [Struktura projektu](#struktura-projektu)
+  - [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
+  - [Najczęstsze problemy](#najczęstsze-problemy)
 
 ## Technologie
 
@@ -171,6 +175,7 @@ którą chciał otworzyć.
 | `/vehicles/`         | `vehicle_list`             | wszyscy           | lista pojazdów; wyszukiwanie po marce, modelu lub nr rejestracyjnym i filtr statusu (formularz `VehicleSearchForm`, metoda GET) |
 | `/vehicles/<id>/`    | `vehicle_detail`           | wszyscy           | specyfikacja pojazdu, kolorowy status, historia rezerwacji i historia serwisowa |
 | `/my-reservations/`  | `my_reservations`          | zalogowani        | pracownik: własne rezerwacje; administrator: rezerwacje wszystkich z kolumną „Pracownik”; filtr po celu wyjazdu / pojeździe i statusie (`ReservationFilterForm`) |
+| `/reservations/add/` | `reservation_create`       | zalogowani        | formularz dodawania nowej rezerwacji (`ReservationForm`) z walidacją dat i statusu pojazdu („w serwisie”) |
 | `/accounts/login/`   | `LoginView` (Django)       | wszyscy           | formularz logowania |
 | `/admin/`            | panel Django               | administrator     | dodawanie, edycja i usuwanie pojazdów, rezerwacji, serwisów i użytkowników |
 
@@ -227,9 +232,9 @@ application-development-frameworks-project/
 │   └── urls.py                 # główne adresy: /admin/, /accounts/, adresy aplikacji fleet
 ├── fleet/                      # aplikacja „flota”
 │   ├── models.py               # Vehicle, Reservation, ServiceLog
-│   ├── views.py                # HomeView, vehicle_list, vehicle_detail, my_reservations
-│   ├── forms.py                # VehicleSearchForm, ReservationFilterForm
-│   ├── urls.py                 # adresy aplikacji: /, /vehicles/, /my-reservations/
+│   ├── views.py                # HomeView, vehicle_list, vehicle_detail, my_reservations, reservation_create
+│   ├── forms.py                # VehicleSearchForm, ReservationFilterForm, ReservationForm
+│   ├── urls.py                 # adresy aplikacji: /, /vehicles/, /my-reservations/, /reservations/add/
 │   ├── admin.py                # konfiguracja panelu administratora
 │   ├── migrations/             # migracje bazy danych
 │   ├── management/commands/
@@ -238,7 +243,7 @@ application-development-frameworks-project/
 │   └── templates/
 │       ├── base.html           # szablon bazowy: menu, komunikaty, stopka
 │       ├── registration/login.html
-│       └── fleet/              # home, vehicle_list, vehicle_detail, my_reservations
+│       └── fleet/              # home, vehicle_list, vehicle_detail, my_reservations, reservation_form
 ├── manage.py
 ├── requirements.txt
 └── README.md
@@ -257,6 +262,7 @@ trafia przez Pull Request na GitHubie.
 | `feature/vehicle-list-search`          | lista pojazdów i wyszukiwarka |
 | `feature/vehicle-detail`               | szczegóły pojazdu, historia rezerwacji i serwisu |
 | `feature/user-reservations-dashboard`  | „Moje rezerwacje”, strona główna z licznikami, menu |
+| `feature/reservation-form`             | formularz dodawania rezerwacji i walidacja |
 
 Typowy przebieg pracy:
 

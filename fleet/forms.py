@@ -96,3 +96,58 @@ class ServiceLogForm(forms.ModelForm):
         if cost < Decimal('0.00'):
             raise forms.ValidationError('Koszt serwisu nie może być liczbą ujemną.')
         return cost
+
+class ReservationForm(forms.ModelForm):
+    class Meta:
+        model = Reservation
+        fields = [
+            'vehicle',
+            'purpose',
+            'customer_name',
+            'customer_email',
+            'start_date',
+            'end_date',
+        ]
+        widgets = {
+            'vehicle': forms.Select(attrs={'class': 'form-select'}),
+            'purpose': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'np. Spotkanie z klientem w Krakowie'
+            }),
+            'customer_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'np. Jan Kowalski'
+            }),
+            'customer_email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'np. jan.kowalski@firma.pl'
+            }),
+            'start_date': forms.DateInput(attrs={
+                'type': 'date',
+                'class': 'form-control'
+            }),
+            'end_date': forms.DateInput(attrs={
+                'type': 'date',
+                'class': 'form-control'
+            }),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        vehicle = cleaned_data.get('vehicle')
+        start_date = cleaned_data.get('start_date')
+        end_date = cleaned_data.get('end_date')
+
+        if start_date and end_date and end_date < start_date:
+            self.add_error(
+                'end_date',
+                'Data zwrotu nie może być wcześniejsza niż data wypożyczenia.'
+            )
+
+        if vehicle and vehicle.status == 'service':
+            self.add_error(
+                'vehicle',
+                'Nie można zarezerwować pojazdu, który jest obecnie w serwisie.'
+            )
+
+        return cleaned_data
