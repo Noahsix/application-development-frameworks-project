@@ -132,3 +132,7 @@ MAILERS = {
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+# Komunikaty django.contrib.messages -> klasy alertów Bootstrapa (error -> alert-danger)
+from django.contrib.messages import constants as message_constants
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}

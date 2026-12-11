@@ -14,10 +14,11 @@ rezerwacje wszystkich pracowników i zarządza danymi w panelu `/admin/`.
 5. [Dane testowe – `seed_db`](#dane-testowe--seed_db)
 6. [Role i konta testowe](#role-i-konta-testowe)
 7. [Funkcje i adresy stron](#funkcje-i-adresy-stron)
-8. [Model danych](#model-danych)
-9. [Struktura projektu](#struktura-projektu)
-10. [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
-11. [Najczęstsze problemy](#najczęstsze-problemy)
+8. [Serwis API (JSON)](#serwis-api-json)
+9. [Model danych](#model-danych)
+10. [Struktura projektu](#struktura-projektu)
+11. [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
+12. [Najczęstsze problemy](#najczęstsze-problemy)
 
 ## Technologie
 
@@ -173,6 +174,8 @@ którą chciał otworzyć.
 | `/my-reservations/`  | `my_reservations`          | zalogowani        | pracownik: własne rezerwacje; administrator: rezerwacje wszystkich z kolumną „Pracownik”; filtr po celu wyjazdu / pojeździe i statusie (`ReservationFilterForm`) |
 | `/accounts/login/`   | `LoginView` (Django)       | wszyscy           | formularz logowania |
 | `/admin/`            | panel Django               | administrator     | dodawanie, edycja i usuwanie pojazdów, rezerwacji, serwisów i użytkowników |
+| `/api/vehicles/`     | `api_vehicle_list`         | wszyscy           | API: lista pojazdów w JSON; opcjonalny filtr `?status=available` / `rented` / `service` |
+| `/api/vehicles/<id>/`| `api_vehicle_detail`       | wszyscy           | API: dane pojazdu i 5 ostatnich wpisów serwisowych w JSON |
 
 Filtry działają przez parametry w adresie, np.
 `/vehicles/?query=toyota&status=available` albo `/my-reservations/?status=active`,
@@ -180,6 +183,61 @@ więc wynik wyszukiwania można skopiować i wysłać jako link.
 
 Menu górne dostosowuje się do użytkownika: gość widzi „Zaloguj”, pracownik
 „Moje rezerwacje” i „Wyloguj”, a administrator dodatkowo „Panel admina”.
+
+## Serwis API (JSON)
+
+Dwa lekkie endpointy tylko do odczytu, napisane na wbudowanym `django.http.JsonResponse`
+(bez Django REST Framework). Link „API (JSON)” jest w menu po lewej.
+
+| Metoda | Adres | Opis | Kody odpowiedzi |
+|--------|-------|------|-----------------|
+| GET | `/api/vehicles/` | lista pojazdów | 200 |
+| GET | `/api/vehicles/?status=available` | lista z filtrem statusu (`available`, `rented`, `service`) | 200, 400 przy nieznanym statusie |
+| GET | `/api/vehicles/<id>/` | dane pojazdu + 5 ostatnich wpisów serwisowych | 200, 404 gdy brak pojazdu |
+
+Przykład – `GET /api/vehicles/?status=service`:
+
+```json
+{
+  "count": 1,
+  "results": [
+    {
+      "id": 4,
+      "brand": "Ford",
+      "model": "Focus",
+      "registration_number": "SC 45678",
+      "production_year": 2018,
+      "mileage": 131750,
+      "status": "service",
+      "status_display": "W serwisie",
+      "url": "/api/vehicles/4/"
+    }
+  ]
+}
+```
+
+Przykład – `GET /api/vehicles/4/`:
+
+```json
+{
+  "id": 4,
+  "brand": "Ford",
+  "model": "Focus",
+  "registration_number": "SC 45678",
+  "production_year": 2018,
+  "mileage": 131750,
+  "status": "service",
+  "status_display": "W serwisie",
+  "url": "/api/vehicles/4/",
+  "service_logs": [
+    {"date": "2026-12-06", "description": "Wymiana sprzęgła i koła dwumasowego.", "cost": "3200.00"}
+  ]
+}
+```
+
+Błędy też są w JSON, np. `GET /api/vehicles/999/` → `404` i `{"error": "Pojazd o id 999 nie istnieje"}`.
+API nie zwraca danych klientów z rezerwacji, tylko dane pojazdów i serwisu. Numery `id`
+i daty zależą od bazy oraz dnia uruchomienia `seed_db`.
 
 ## Model danych
 

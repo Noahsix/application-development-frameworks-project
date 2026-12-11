@@ -1,82 +1,131 @@
 {% extends "base.html" %}
-
-{% block title %}Lista pojazdów | System Zarządzania Flotą{% endblock %}
+{% block title %}Pojazdy | System Zarządzania Flotą{% endblock %}
+{% block topbar_title %}Pojazdy{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Lista pojazdów</h1>
+{% with q=request.GET.query st=request.GET.status %}
+
+<div class="page-header">
+    <h1 class="page-title">Pojazdy</h1>
     {% if user.is_staff %}
-    <a href="{% url 'vehicle_create' %}" class="btn btn-primary">
-        + Dodaj pojazd
-    </a>
+        <a href="{% url 'vehicle_create' %}" class="btn btn-primary">
+            + Dodaj pojazd
+        </a>
     {% endif %}
 </div>
 
-<!-- Poziomy formularz wyszukiwania -->
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body">
-        <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-5">
-                <label for="{{ form.query.id_for_label }}" class="form-label">{{ form.query.label }}</label>
-                {{ form.query }}
-            </div>
-            <div class="col-md-4">
-                <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }}</label>
-                {{ form.status }}
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary w-100">Szukaj</button>
-                <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary w-100">Wyczyść</a>
-            </div>
-        </form>
-    </div>
-</div>
+<div class="card">
+    <nav class="tabs">
+        <a href="?{% if q %}query={{ q|urlencode }}{% endif %}"
+           class="{% if not st %}active{% endif %}">
+            Wszystkie
+        </a>
 
-<!-- Tabela z listą pojazdów -->
-<div class="card shadow-sm border-0">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Marka</th>
-                        <th>Model</th>
-                        <th>Nr rejestracyjny</th>
-                        <th>Status</th>
-                        <th class="text-end">Akcje</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for vehicle in vehicles %}
-                    <tr>
-                        <td class="fw-semibold">{{ vehicle.brand }}</td>
-                        <td>{{ vehicle.model }}</td>
-                        <td><code>{{ vehicle.registration_number }}</code></td>
+        <a href="?{% if q %}query={{ q|urlencode }}&amp;{% endif %}status=available"
+           class="{% if st == 'available' %}active{% endif %}">
+            Dostępne
+        </a>
+
+        <a href="?{% if q %}query={{ q|urlencode }}&amp;{% endif %}status=rented"
+           class="{% if st == 'rented' %}active{% endif %}">
+            Wypożyczone
+        </a>
+
+        <a href="?{% if q %}query={{ q|urlencode }}&amp;{% endif %}status=service"
+           class="{% if st == 'service' %}active{% endif %}">
+            W serwisie
+        </a>
+    </nav>
+
+    <form id="vehicle-search" method="get">
+        <input type="hidden" name="status" value="{{ st|default:'' }}">
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead>
+                <tr>
+                    <th>Marka</th>
+                    <th>Model</th>
+                    <th>Nr rejestracyjny</th>
+                    <th>Rok</th>
+                    <th>Przebieg</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+
+                <tr class="filter-row">
+                    <td colspan="3">
+                        <input
+                            type="search"
+                            name="query"
+                            form="vehicle-search"
+                            value="{{ q|default:'' }}"
+                            class="form-control form-control-sm"
+                            placeholder="Marka, model lub nr rejestracyjny"
+                        >
+                    </td>
+
+                    <td colspan="3"></td>
+
+                    <td class="text-end text-nowrap">
+                        <button
+                            type="submit"
+                            form="vehicle-search"
+                            class="btn btn-sm btn-primary">
+                            Szukaj
+                        </button>
+
+                        {% if q or st %}
+                            <a href="{% url 'vehicle_list' %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                Wyczyść
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for vehicle in vehicles %}
+                    <tr class="data-row row-{{ vehicle.status }}">
                         <td>
-                            {% if vehicle.status == 'available' %}
-                            <span class="badge bg-success">{{ vehicle.get_status_display }}</span>
-                            {% elif vehicle.status == 'rented' %}
-                            <span class="badge bg-warning text-dark">{{ vehicle.get_status_display }}</span>
-                            {% else %}
-                            <span class="badge bg-secondary">{{ vehicle.get_status_display }}</span>
-                            {% endif %}
+                            <a href="{% url 'vehicle_detail' vehicle.id %}"
+                               class="table-link">
+                                {{ vehicle.brand }}
+                            </a>
                         </td>
+
+                        <td>{{ vehicle.model }}</td>
+                        <td>{{ vehicle.registration_number }}</td>
+                        <td>{{ vehicle.production_year }}</td>
+
+                        <td class="text-nowrap">
+                            {{ vehicle.mileage }} km
+                        </td>
+
+                        <td>
+                            {% include 'fleet/partials/vehicle_status.html' %}
+                        </td>
+
                         <td class="text-end">
-                            <a href="/vehicles/{{ vehicle.id }}/" class="btn btn-sm btn-outline-primary">
+                            <a href="{% url 'vehicle_detail' vehicle.id %}"
+                               class="btn btn-sm btn-outline-secondary">
                                 Szczegóły
                             </a>
                         </td>
                     </tr>
-                    {% empty %}
+                {% empty %}
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">
+                        <td colspan="7" class="empty-state">
                             Brak pojazdów spełniających kryteria wyszukiwania.
                         </td>
                     </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
+
+{% endwith %}
 {% endblock %}
