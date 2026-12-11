@@ -1,0 +1,554 @@
+/* System Zarządzania Flotą – wspólne style aplikacji.
+   Układ: ciemny pasek boczny z menu, biały górny pasek, jasne tło treści. */
+
+:root {
+    --app-sidebar-bg: #16233a;
+    --app-sidebar-text: #b8c3d6;
+    --app-sidebar-muted: #7d8aa3;
+    --app-accent: #2f6fde;
+    --app-accent-soft: #e8f0fd;
+    --app-bg: #f3f5f9;
+    --app-border: #e2e6ed;
+    --app-text: #1f2a3a;
+    --app-text-muted: #6b7587;
+}
+
+body {
+    background: var(--app-bg);
+    color: var(--app-text);
+    font-size: 0.9rem;
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ---------- Układ ---------- */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+/* ---------- Pasek boczny ---------- */
+
+.sidebar {
+    --bs-offcanvas-width: 240px;
+    --bs-offcanvas-color: var(--app-sidebar-text);
+    background-color: var(--app-sidebar-bg) !important;
+    color: var(--app-sidebar-text);
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+}
+
+.brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.brand-name {
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 1rem 0.75rem;
+    overflow-y: auto;
+}
+
+.sidebar-label {
+    padding: 0 0.75rem 0.5rem;
+    font-size: 0.7rem;
+    color: var(--app-sidebar-muted);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    color: var(--app-sidebar-text);
+    text-decoration: none;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
+.sidebar-link.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-weight: 500;
+}
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.75rem;
+    color: var(--app-sidebar-muted);
+}
+
+/* ---------- Górny pasek ---------- */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 56px;
+    padding: 0 1.5rem;
+    background: #fff;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.topbar-title {
+    font-weight: 600;
+}
+
+.user-meta {
+    line-height: 1.2;
+    text-align: right;
+}
+
+.user-meta small {
+    display: block;
+    color: var(--app-text-muted);
+}
+
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--app-accent-soft);
+    color: var(--app-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    background: #fff;
+    color: #4a5568;
+}
+
+.btn-icon:hover {
+    background: #f5f7fa;
+    color: var(--app-text);
+}
+
+/* ---------- Nagłówek strony ---------- */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--app-accent-soft);
+    color: var(--app-accent);
+}
+
+.page-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.page-subtitle {
+    color: var(--app-text-muted);
+    font-size: 0.85rem;
+}
+
+.breadcrumb-app {
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--app-text-muted);
+}
+
+.breadcrumb-app a {
+    color: var(--app-text-muted);
+    text-decoration: none;
+}
+
+.breadcrumb-app a:hover {
+    color: var(--app-accent);
+}
+
+/* ---------- Karty, przyciski, formularze ---------- */
+
+.card {
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid var(--app-border);
+    font-weight: 600;
+}
+
+.card-header .count {
+    color: var(--app-text-muted);
+    font-weight: 400;
+}
+
+.btn {
+    border-radius: 6px;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-accent);
+    --bs-btn-border-color: var(--app-accent);
+    --bs-btn-hover-bg: #285fc0;
+    --bs-btn-hover-border-color: #285fc0;
+    --bs-btn-active-bg: #2453ab;
+    --bs-btn-active-border-color: #2453ab;
+}
+
+.btn .icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}
+
+.form-control,
+.form-select {
+    border-color: #d7dce4;
+    border-radius: 6px;
+}
+
+.search-input {
+    position: relative;
+}
+
+.search-input .icon {
+    position: absolute;
+    top: 50%;
+    left: 0.6rem;
+    width: 16px;
+    height: 16px;
+    color: #9aa5b5;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.search-input .form-control {
+    padding-left: 2rem;
+}
+
+/* ---------- Zakładki ---------- */
+
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--app-border);
+    overflow-x: auto;
+}
+
+.tabs a {
+    margin-bottom: -1px;
+    padding: 0.8rem 0.75rem;
+    border-bottom: 2px solid transparent;
+    color: var(--app-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tabs a:hover {
+    color: var(--app-text);
+}
+
+.tabs a.active {
+    border-bottom-color: var(--app-accent);
+    color: var(--app-text);
+    font-weight: 600;
+}
+
+/* ---------- Tabele ---------- */
+
+.table-app {
+    margin: 0;
+}
+
+.table-app th {
+    padding: 0.75rem 1rem;
+    border-bottom-color: var(--app-border);
+    color: var(--app-text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table-app td {
+    padding: 0.7rem 1rem;
+    border-bottom-color: #edf0f4;
+    vertical-align: middle;
+}
+
+.table-app tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table-app .filter-row td {
+    padding: 0.5rem 1rem;
+    background: #f8f9fb;
+    border-bottom-color: var(--app-border);
+}
+
+/* Wiersze pojazdów podbarwione według statusu */
+.table-app tr.row-rented > td {
+    background: #fffaeb;
+}
+
+.table-app tr.row-service > td {
+    background: #fef3f3;
+}
+
+.table-app tbody tr.data-row:hover > td {
+    background: #f4f7fd;
+}
+
+.cell-icon {
+    width: 1%;
+    color: #9aa5b5;
+}
+
+.reg {
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: #f1f3f7;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.table-link {
+    color: var(--app-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.table-link:hover {
+    color: var(--app-accent);
+}
+
+.empty-state {
+    padding: 2.5rem 1rem;
+    color: var(--app-text-muted);
+    text-align: center;
+}
+
+/* ---------- Statusy ---------- */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-success { background: #e6f5ec; color: #1b7a43; }
+.status-warning { background: #fff3d9; color: #8a5b00; }
+.status-danger  { background: #fde8e8; color: #b42318; }
+.status-info    { background: #e8f0fd; color: #1f56c2; }
+.status-muted   { background: #eef0f3; color: #5b6575; }
+
+/* ---------- Strona główna ---------- */
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.stat-card:hover {
+    border-color: #c5d3ee;
+}
+
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+}
+
+.stat-icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--app-text-muted);
+    font-size: 0.8rem;
+}
+
+.bg-soft-info    { background: #e8f0fd; color: #1f56c2; }
+.bg-soft-success { background: #e6f5ec; color: #1b7a43; }
+.bg-soft-warning { background: #fff3d9; color: #8a5b00; }
+.bg-soft-danger  { background: #fde8e8; color: #b42318; }
+
+.action-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.25rem;
+    border-bottom: 1px solid #edf0f4;
+    color: var(--app-text);
+    text-decoration: none;
+}
+
+.action-list a:last-child {
+    border-bottom: 0;
+}
+
+.action-list a:hover {
+    background: #f8f9fb;
+    color: var(--app-accent);
+}
+
+.action-list .icon {
+    color: var(--app-text-muted);
+}
+
+/* ---------- Szczegóły pojazdu ---------- */
+
+.spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.25rem;
+    padding: 1.25rem;
+}
+
+.spec-label {
+    margin-bottom: 0.2rem;
+    color: var(--app-text-muted);
+    font-size: 0.8rem;
+}
+
+.spec-value {
+    font-weight: 600;
+}
+
+/* ---------- Logowanie ---------- */
+
+.auth-card {
+    max-width: 400px;
+    margin: 2rem auto;
+}
+
+/* ---------- Telefony ---------- */
+
+@media (max-width: 575.98px) {
+    .content {
+        padding: 1rem;
+    }
+
+    .topbar {
+        padding: 0 1rem;
+    }
+}

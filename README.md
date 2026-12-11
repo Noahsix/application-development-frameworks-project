@@ -7,21 +7,18 @@ rezerwacje wszystkich pracowników i zarządza danymi w panelu `/admin/`.
 
 ## Spis treści
 
-- [System Zarządzania Flotą](#system-zarządzania-flotą)
-  - [Spis treści](#spis-treści)
-  - [Technologie](#technologie)
-  - [Wymagania](#wymagania)
-  - [Pierwsze uruchomienie](#pierwsze-uruchomienie)
-  - [Kolejne uruchomienia](#kolejne-uruchomienia)
-  - [Dane testowe – `seed_db`](#dane-testowe--seed_db)
-    - [Co tworzy komenda](#co-tworzy-komenda)
-  - [Role i konta testowe](#role-i-konta-testowe)
-    - [Logowanie i wylogowanie](#logowanie-i-wylogowanie)
-  - [Funkcje i adresy stron](#funkcje-i-adresy-stron)
-  - [Model danych](#model-danych)
-  - [Struktura projektu](#struktura-projektu)
-  - [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
-  - [Najczęstsze problemy](#najczęstsze-problemy)
+1. [Technologie](#technologie)
+2. [Wymagania](#wymagania)
+3. [Pierwsze uruchomienie](#pierwsze-uruchomienie)
+4. [Kolejne uruchomienia](#kolejne-uruchomienia)
+5. [Dane testowe – `seed_db`](#dane-testowe--seed_db)
+6. [Role i konta testowe](#role-i-konta-testowe)
+7. [Funkcje i adresy stron](#funkcje-i-adresy-stron)
+8. [Serwis API (JSON)](#serwis-api-json)
+9. [Model danych](#model-danych)
+10. [Struktura projektu](#struktura-projektu)
+11. [Praca zespołowa z Gitem](#praca-zespołowa-z-gitem)
+12. [Najczęstsze problemy](#najczęstsze-problemy)
 
 ## Technologie
 
@@ -178,6 +175,8 @@ którą chciał otworzyć.
 | `/reservations/add/` | `reservation_create`       | zalogowani        | formularz dodawania nowej rezerwacji (`ReservationForm`) z walidacją dat i statusu pojazdu („w serwisie”) |
 | `/accounts/login/`   | `LoginView` (Django)       | wszyscy           | formularz logowania |
 | `/admin/`            | panel Django               | administrator     | dodawanie, edycja i usuwanie pojazdów, rezerwacji, serwisów i użytkowników |
+| `/api/vehicles/`     | `api_vehicle_list`         | wszyscy           | API: lista pojazdów w JSON; opcjonalny filtr `?status=available` / `rented` / `service` |
+| `/api/vehicles/<id>/`| `api_vehicle_detail`       | wszyscy           | API: dane pojazdu i 5 ostatnich wpisów serwisowych w JSON |
 
 Filtry działają przez parametry w adresie, np.
 `/vehicles/?query=toyota&status=available` albo `/my-reservations/?status=active`,
@@ -185,6 +184,61 @@ więc wynik wyszukiwania można skopiować i wysłać jako link.
 
 Menu górne dostosowuje się do użytkownika: gość widzi „Zaloguj”, pracownik
 „Moje rezerwacje” i „Wyloguj”, a administrator dodatkowo „Panel admina”.
+
+## Serwis API (JSON)
+
+Dwa lekkie endpointy tylko do odczytu, napisane na wbudowanym `django.http.JsonResponse`
+(bez Django REST Framework). Link „API (JSON)” jest w menu po lewej.
+
+| Metoda | Adres | Opis | Kody odpowiedzi |
+|--------|-------|------|-----------------|
+| GET | `/api/vehicles/` | lista pojazdów | 200 |
+| GET | `/api/vehicles/?status=available` | lista z filtrem statusu (`available`, `rented`, `service`) | 200, 400 przy nieznanym statusie |
+| GET | `/api/vehicles/<id>/` | dane pojazdu + 5 ostatnich wpisów serwisowych | 200, 404 gdy brak pojazdu |
+
+Przykład – `GET /api/vehicles/?status=service`:
+
+```json
+{
+  "count": 1,
+  "results": [
+    {
+      "id": 4,
+      "brand": "Ford",
+      "model": "Focus",
+      "registration_number": "SC 45678",
+      "production_year": 2018,
+      "mileage": 131750,
+      "status": "service",
+      "status_display": "W serwisie",
+      "url": "/api/vehicles/4/"
+    }
+  ]
+}
+```
+
+Przykład – `GET /api/vehicles/4/`:
+
+```json
+{
+  "id": 4,
+  "brand": "Ford",
+  "model": "Focus",
+  "registration_number": "SC 45678",
+  "production_year": 2018,
+  "mileage": 131750,
+  "status": "service",
+  "status_display": "W serwisie",
+  "url": "/api/vehicles/4/",
+  "service_logs": [
+    {"date": "2026-12-06", "description": "Wymiana sprzęgła i koła dwumasowego.", "cost": "3200.00"}
+  ]
+}
+```
+
+Błędy też są w JSON, np. `GET /api/vehicles/999/` → `404` i `{"error": "Pojazd o id 999 nie istnieje"}`.
+API nie zwraca danych klientów z rezerwacji, tylko dane pojazdów i serwisu. Numery `id`
+i daty zależą od bazy oraz dnia uruchomienia `seed_db`.
 
 ## Model danych
 
