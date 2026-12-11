@@ -15,6 +15,8 @@ from .forms import (
 )
 from .models import Reservation, Vehicle
 
+from .forms import ReservationFilterForm, ReservationForm, ServiceLogForm, VehicleForm, VehicleSearchForm
+
 
 class HomeView(TemplateView):
     template_name = 'fleet/home.html'
@@ -192,6 +194,26 @@ def service_log_create(request, id):
         'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
     })
 
+@login_required
+def reservation_create(request):
+    if request.method == 'POST':
+        form = ReservationForm(request.POST)
+        if form.is_valid():
+            reservation = form.save(commit=False)
+            reservation.user = request.user
+            reservation.save()
+            messages.success(
+                request,
+                f'Dodano rezerwację pojazdu {reservation.vehicle} '
+                f'({reservation.start_date} – {reservation.end_date}).'
+            )
+            return redirect('my_reservations')
+    else:
+        form = ReservationForm()
+
+    return render(request, 'fleet/reservation_form.html', {
+        'form': form,
+    })
 
 # ---------- Serwis API (JSON) ----------
 
