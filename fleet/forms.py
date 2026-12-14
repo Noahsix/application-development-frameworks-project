@@ -60,7 +60,7 @@ class VehicleForm(forms.ModelForm):
         }
     def clean_registration_number(self):
         reg_number = self.cleaned_data['registration_number'].strip().upper()
-        qs = Vehicle.objects.filter(registration_number__isexact=reg_number)
+        qs = Vehicle.objects.filter(registration_number__iexact=reg_number)
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():

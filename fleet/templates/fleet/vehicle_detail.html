@@ -11,7 +11,7 @@
     <div class="d-flex gap-2">
         <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary">Wróć do listy</a>
         {% if user.is_staff %}
-            <a href="{% url 'admin:fleet_vehicle_change' vehicle.id %}" class="btn btn-primary">Edytuj</a>
+            <a href="{% url 'vehicle_edit' vehicle.id %}" class="btn btn-primary">Edytuj pojazd</a>
         {% endif %}
     </div>
 </div>
@@ -67,7 +67,7 @@
                                 {{ reservation.customer_name }}
                                 <div class="text-muted small">{{ reservation.customer_email }}</div>
                             </td>
-                            <td>{{ reservation.user.get_full_name|default:reservation.user.username|default:"—" }}</td>
+                            <td>{% if reservation.user %}{{ reservation.user.get_full_name|default:reservation.user.username }}{% else %}—{% endif %}</td>
                             <td>{{ reservation.purpose|default:"—" }}</td>
                             <td class="text-nowrap">{{ reservation.start_date|date:"Y-m-d" }}</td>
                             <td class="text-nowrap">{{ reservation.end_date|date:"Y-m-d" }}</td>

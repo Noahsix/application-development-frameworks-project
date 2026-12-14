@@ -2,14 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
-from .models import Reservation, Vehicle
-
 from .forms import ReservationFilterForm, ReservationForm, ServiceLogForm, VehicleForm, VehicleSearchForm
+from .models import Reservation, Vehicle
 
 
 class HomeView(TemplateView):
@@ -153,6 +153,36 @@ def vehicle_create(request):
     })
 
 
+# ---------- Edycja pojazdu ----------
+
+@staff_member_required(login_url='login')
+def vehicle_edit(request, id):
+    vehicle = get_object_or_404(Vehicle, id=id)
+
+    if request.method == 'POST':
+        form = VehicleForm(request.POST, instance=vehicle)
+
+        if form.is_valid():
+            vehicle = form.save()
+            messages.success(
+                request,
+                f"Zapisano zmiany dla pojazdu {vehicle}."
+            )
+            return redirect('vehicle_detail', id=vehicle.id)
+    else:
+        form = VehicleForm(instance=vehicle)
+
+    return render(request, 'fleet/form.html', {
+        'form': form,
+        'page_title': 'Edytuj pojazd',
+        'subtitle': (
+            f'{vehicle.brand} {vehicle.model} '
+            f'({vehicle.registration_number})'
+        ),
+        'submit_label': 'Zapisz zmiany',
+        'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
+    })
+
 # ---------- Dodawanie wpisu serwisowego ----------
 
 @staff_member_required(login_url='login')
@@ -208,6 +238,24 @@ def reservation_create(request):
     return render(request, 'fleet/reservation_form.html', {
         'form': form,
     })
+
+# ---------- Anulowanie rezerwacji ----------
+
+@login_required
+@require_POST
+def reservation_delete(request, id):
+    reservation = get_object_or_404(Reservation, id=id)
+
+    if reservation.user != request.user and not request.user.is_staff:
+        return HttpResponseForbidden('Nie masz uprawnień do anulowania tej rezerwacji.')
+
+    vehicle_label = str(reservation.vehicle)
+    reservation.delete()
+    messages.success(
+        request,
+        f'Anulowano rezerwację pojazdu {vehicle_label}.'
+    )
+    return redirect('my_reservations')
 
 # ---------- Serwis API (JSON) ----------
 
