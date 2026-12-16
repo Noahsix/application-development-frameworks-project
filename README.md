@@ -139,6 +139,7 @@ zatrzymają komendę z komunikatem błędu.
 |----------------|-------------|----------------|-----------------------------------------------------------------|
 | Administrator  | `admin`     | `admin123`     | superużytkownik: panel `/admin/`, rezerwacje wszystkich pracowników |
 | Pracownik      | `pracownik` | `pracownik123` | zwykły użytkownik: tylko własne rezerwacje, bez panelu admina   |
+| Serwisant      | `serwisant` | `serwisant123` | zwykły użytkownik z uprawnieniami serwisanta, może dodatkowo dodawać wpisy serwisowe i ustawiać status pojazdu `w serwisie`   |
 
 Role rozróżniane są flagą `is_staff` użytkownika Django:
 
