@@ -22,10 +22,18 @@
         <a href="{% url 'my_reservations' %}" class="btn btn-sm btn-outline-secondary">Wyczyść</a>
     </form>
 
-    <div class="table-responsive">
+        <div class="table-responsive">
         <table class="table table-app">
             <thead>
-                <tr><th>Pojazd</th>{% if show_all %}<th>Pracownik</th>{% endif %}<th>Cel wyjazdu</th><th>Od</th><th>Do</th><th>Status</th></tr>
+                <tr>
+                    <th>Pojazd</th>
+                    {% if show_all %}<th>Pracownik</th>{% endif %}
+                    <th>Cel wyjazdu</th>
+                    <th>Od</th>
+                    <th>Do</th>
+                    <th>Status</th>
+                    <th class="text-end">Akcje</th>
+                </tr>
             </thead>
             <tbody>
                 {% for reservation in reservations %}
@@ -34,14 +42,24 @@
                         <a href="{% url 'vehicle_detail' reservation.vehicle.id %}" class="table-link">{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</a>
                         <div class="text-muted small">{{ reservation.vehicle.registration_number }}</div>
                     </td>
-                    {% if show_all %}<td>{{ reservation.user.get_full_name|default:reservation.user.username|default:"—" }}</td>{% endif %}
+                    {% if show_all %}<td>{% if reservation.user %}{{ reservation.user.get_full_name|default:reservation.user.username }}{% else %}—{% endif %}</td>{% endif %}
                     <td>{{ reservation.purpose|default:"—" }}</td>
                     <td class="text-nowrap">{{ reservation.start_date|date:"Y-m-d" }}</td>
                     <td class="text-nowrap">{{ reservation.end_date|date:"Y-m-d" }}</td>
                     <td>{% include 'fleet/partials/reservation_status.html' %}</td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" action="{% url 'reservation_delete' reservation.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Czy na pewno anulować rezerwację?')">
+                                Anuluj
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="{% if show_all %}6{% else %}5{% endif %}" class="empty-state">Brak rezerwacji spełniających kryteria.</td></tr>
+                <tr><td colspan="{% if show_all %}7{% else %}6{% endif %}" class="empty-state">Brak rezerwacji spełniających kryteria.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
