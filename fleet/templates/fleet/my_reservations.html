@@ -12,7 +12,9 @@
 
 <div class="card">
     <form method="get" class="d-flex flex-wrap gap-2 p-3 border-bottom">
-        <input type="search" name="{{ form.query.html_name }}" value="{{ form.query.value|default:'' }}" class="form-control form-control-sm" style="max-width: 320px;" placeholder="Cel wyjazdu, marka, model lub nr rej.">
+        <input type="search" name="{{ form.query.html_name }}" value="{{ form.query.value|default:'' }}"
+            class="form-control form-control-sm" style="max-width: 320px;"
+            placeholder="Cel wyjazdu, marka, model lub nr rej.">
         <select name="{{ form.status.html_name }}" class="form-select form-select-sm" style="max-width: 200px;">
             {% for value, label in form.fields.status.choices %}
             <option value="{{ value }}"{% if form.status.value == value %} selected{% endif %}>{{ label }}</option>
@@ -22,7 +24,7 @@
         <a href="{% url 'my_reservations' %}" class="btn btn-sm btn-outline-secondary">Wyczyść</a>
     </form>
 
-        <div class="table-responsive">
+    <div class="table-responsive">
         <table class="table table-app">
             <thead>
                 <tr>
@@ -39,10 +41,20 @@
                 {% for reservation in reservations %}
                 <tr class="data-row">
                     <td>
-                        <a href="{% url 'vehicle_detail' reservation.vehicle.id %}" class="table-link">{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</a>
+                        <a href="{% url 'vehicle_detail' reservation.vehicle.id %}" class="table-link">
+                            {{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}
+                        </a>
                         <div class="text-muted small">{{ reservation.vehicle.registration_number }}</div>
                     </td>
-                    {% if show_all %}<td>{% if reservation.user %}{{ reservation.user.get_full_name|default:reservation.user.username }}{% else %}—{% endif %}</td>{% endif %}
+                    {% if show_all %}
+                    <td>
+                        {% if reservation.user %}
+                        {{ reservation.user.get_full_name|default:reservation.user.username }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    {% endif %}
                     <td>{{ reservation.purpose|default:"—" }}</td>
                     <td class="text-nowrap">{{ reservation.start_date|date:"Y-m-d" }}</td>
                     <td class="text-nowrap">{{ reservation.end_date|date:"Y-m-d" }}</td>
@@ -50,16 +62,17 @@
                     <td class="text-end text-nowrap">
                         <form method="post" action="{% url 'reservation_delete' reservation.id %}" class="d-inline">
                             {% csrf_token %}
-                            <button type="submit"
-                                    class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Czy na pewno anulować rezerwację?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Czy na pewno anulować rezerwację?')">
                                 Anuluj
                             </button>
                         </form>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="{% if show_all %}7{% else %}6{% endif %}" class="empty-state">Brak rezerwacji spełniających kryteria.</td></tr>
+                <tr>
+                    <td colspan="{% if show_all %}7{% else %}6{% endif %}" class="empty-state">Brak rezerwacji spełniających kryteria.</td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>

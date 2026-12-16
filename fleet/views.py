@@ -1,15 +1,26 @@
+from decimal import Decimal
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
-from .forms import ReservationFilterForm, ReservationForm, ServiceLogForm, VehicleForm, VehicleSearchForm
-from .models import Reservation, Vehicle
+from .forms import (
+    ReservationFilterForm,
+    ReservationForm,
+    ServiceFinishForm,
+    ServiceLogForm,
+    VehicleForm,
+    VehicleSearchForm,
+)
+from .models import Reservation, ServiceLog, Vehicle
 
 
 class HomeView(TemplateView):
@@ -73,7 +84,7 @@ def vehicle_detail(request, id):
     vehicle = get_object_or_404(Vehicle, id=id)
 
     reservations = vehicle.reservations.all().order_by('-start_date')
-    service_logs = vehicle.service_logs.all().order_by('-service_date')
+    service_logs = vehicle.service_logs.all().order_by('-service_date', '-id')
 
     context = {
         'vehicle': vehicle,
@@ -185,7 +196,12 @@ def vehicle_edit(request, id):
 
 # ---------- Dodawanie wpisu serwisowego ----------
 
-@staff_member_required(login_url='login')
+def _can_add_service_log(user):
+    return user.is_authenticated and (
+        user.is_staff or user.has_perm('fleet.add_servicelog')
+    )
+
+@user_passes_test(_can_add_service_log, login_url='login')
 def service_log_create(request, id):
     vehicle = get_object_or_404(Vehicle, id=id)
 
@@ -215,6 +231,79 @@ def service_log_create(request, id):
             f'({vehicle.registration_number})'
         ),
         'submit_label': 'Zapisz wpis serwisowy',
+        'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
+    })
+
+
+# ---------- Przekazanie do serwisu i zakończenie serwisu ----------
+
+@user_passes_test(_can_add_service_log, login_url='login')
+@require_POST
+def vehicle_start_service(request, id):
+    vehicle = get_object_or_404(Vehicle, id=id)
+
+    if vehicle.status != 'available':
+        messages.error(
+            request,
+            'Do serwisu można przekazać wyłącznie pojazd o statusie Dostępny.'
+        )
+        return redirect('vehicle_detail', id=vehicle.id)
+
+    vehicle.status = 'service'
+    vehicle.save(update_fields=['status'])
+
+    messages.success(
+        request,
+        f'Pojazd {vehicle} został przekazany do serwisu.'
+    )
+    return redirect('vehicle_detail', id=vehicle.id)
+
+
+@user_passes_test(_can_add_service_log, login_url='login')
+def vehicle_finish_service(request, id):
+    vehicle = get_object_or_404(Vehicle, id=id)
+
+    if vehicle.status != 'service':
+        messages.error(
+            request,
+            'Ten pojazd nie znajduje się obecnie w serwisie.'
+        )
+        return redirect('vehicle_detail', id=vehicle.id)
+
+    if request.method == 'POST':
+        form = ServiceFinishForm(request.POST)
+
+        if form.is_valid():
+            description = (form.cleaned_data.get('description') or '').strip()
+            cost = form.cleaned_data.get('cost')
+
+            with transaction.atomic():
+                vehicle.status = 'available'
+                vehicle.save(update_fields=['status'])
+
+                ServiceLog.objects.create(
+                    vehicle=vehicle,
+                    service_date=timezone.localdate(),
+                    description=description or 'Zakończenie serwisu',
+                    cost=cost if cost is not None else Decimal('0.00'),
+                )
+
+            messages.success(
+                request,
+                f'Zakończono serwis pojazdu {vehicle}. Status zmieniono na Dostępny.'
+            )
+            return redirect('vehicle_detail', id=vehicle.id)
+    else:
+        form = ServiceFinishForm()
+
+    return render(request, 'fleet/form.html', {
+        'form': form,
+        'page_title': 'Zakończ serwis pojazdu',
+        'subtitle': (
+            f'{vehicle.brand} {vehicle.model} '
+            f'({vehicle.registration_number})'
+        ),
+        'submit_label': 'Zakończ serwis',
         'cancel_url': reverse('vehicle_detail', args=[vehicle.id]),
     })
 

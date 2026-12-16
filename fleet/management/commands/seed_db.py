@@ -28,6 +28,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
+from django.contrib.auth.models import Group, Permission
 
 from fleet.models import Reservation, ServiceLog, Vehicle
 
@@ -46,6 +47,16 @@ EMPLOYEE = {
     'first_name': 'Jan',
     'last_name': 'Kowalski',
 }
+
+SERVICEMAN = {
+    'username': 'serwisant',
+    'password': 'serwisant123',
+    'email': 'serwisant@flota.local',
+    'first_name': 'Marek',
+    'last_name': 'Mechanik',
+}
+
+SERVICEMAN_GROUP_NAME = 'Serwisant'
 
 VEHICLES = [
     {'registration_number': 'SC 12345', 'brand': 'Toyota', 'model': 'Corolla',
@@ -111,9 +122,14 @@ class Command(BaseCommand):
         if options['reset']:
             self._reset()
 
+        serviceman_group = self._ensure_serviceman_group()
+
         users = {
             ADMIN['username']: self._create_user(ADMIN, is_admin=True),
             EMPLOYEE['username']: self._create_user(EMPLOYEE, is_admin=False),
+            SERVICEMAN['username']: self._create_user(
+                SERVICEMAN, is_admin=False, groups=[serviceman_group]
+            ),
         }
 
         vehicles = {}
@@ -163,6 +179,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('\nBaza testowa gotowa. Konta do logowania:'))
         self.stdout.write(f"  administrator: {ADMIN['username']} / {ADMIN['password']}")
         self.stdout.write(f"  pracownik:     {EMPLOYEE['username']} / {EMPLOYEE['password']}")
+        self.stdout.write(f"  serwisant:     {SERVICEMAN['username']} / {SERVICEMAN['password']}")
 
     def _reset(self):
         # Kolejność: najpierw obiekty zależne, potem pojazdy.
@@ -188,7 +205,17 @@ class Command(BaseCommand):
         obj.save()
         return obj, created
 
-    def _create_user(self, data, is_admin):
+    def _ensure_serviceman_group(self):
+        group, created = Group.objects.get_or_create(name=SERVICEMAN_GROUP_NAME)
+        perm = Permission.objects.get(
+            content_type__app_label='fleet',
+            codename='add_servicelog',
+        )
+        group.permissions.add(perm)
+        self._log(created, f'Grupa uprawnień: {group.name}')
+        return group
+
+    def _create_user(self, data, is_admin, groups=None):
         User = get_user_model()
         user, created = User.objects.get_or_create(username=data['username'])
         user.email = data['email']
@@ -199,7 +226,16 @@ class Command(BaseCommand):
         user.is_superuser = is_admin
         user.set_password(data['password'])
         user.save()
-        role = 'administrator' if is_admin else 'pracownik'
+        if groups is not None:
+            user.groups.set(groups)
+        else:
+            user.groups.clear()
+        if is_admin:
+            role = 'administrator'
+        elif groups:
+            role = ', '.join(g.name.lower() for g in groups)
+        else:
+            role = 'pracownik'
         self._log(created, f'Użytkownik ({role}): {user.username}')
         return user
 
