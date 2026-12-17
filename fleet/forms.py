@@ -97,6 +97,32 @@ class ServiceLogForm(forms.ModelForm):
             raise forms.ValidationError('Koszt serwisu nie może być liczbą ujemną.')
         return cost
 
+
+class ServiceFinishForm(forms.Form):
+    description = forms.CharField(
+        required=False,
+        label='Opis wykonanych prac (opcjonalnie)',
+        help_text='Pozostaw puste, aby zapisać domyślny wpis „Zakończenie serwisu”.',
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 4,
+            'placeholder': 'np. Wymiana oleju i klocków hamulcowych...',
+        }),
+    )
+    cost = forms.DecimalField(
+        required=False,
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal('0.00'),
+        label='Koszt (PLN, opcjonalnie)',
+        help_text='Pozostaw puste, aby zapisać 0,00 zł.',
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'step': '0.01',
+            'placeholder': '0.00',
+        }),
+    )
+
 class ReservationForm(forms.ModelForm):
     class Meta:
         model = Reservation
@@ -137,12 +163,6 @@ class ReservationForm(forms.ModelForm):
         vehicle = cleaned_data.get('vehicle')
         start_date = cleaned_data.get('start_date')
         end_date = cleaned_data.get('end_date')
-
-        if start_date and end_date and end_date < start_date:
-            self.add_error(
-                'end_date',
-                'Data zwrotu nie może być wcześniejsza niż data wypożyczenia.'
-            )
 
         if vehicle and vehicle.status == 'service':
             self.add_error(
